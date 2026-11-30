@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// SimpLIST Groceries — Cloud Firestore Security Rules
+// These rules are the real enforcement layer (SDD 2.2, SRS 4.1). Hiding buttons in the
+// app is only a convenience; every read and write is re-checked here on Google's servers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validName(n) {
+      return n is string && n.trim().size() > 0 && n.size() <= 80;
+    }
+
+    // ---------------------------------------------------------------
+    // userDirectory/{email}: lets a list creator look up a registered
+    // user's UID by email. Contains no passwords (SRS 4.1.3).
+    // ---------------------------------------------------------------
+    match /userDirectory/{email} {
+      // Single-document lookups only; nobody can list/scrape the directory.
+      allow get: if signedIn();
+      allow list: if false;
+      // You may only create or update the entry for your own verified sign-in email.
+      allow create, update: if signedIn()
+        && request.auth.token.email != null
+        && email == request.auth.token.email.lower()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == email;
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // lists/{listId}
+    // ---------------------------------------------------------------
+    match /lists/{listId} {
+      function isMember() {
+        return signedIn() && request.auth.uid in resource.data.memberUids;
+      }
+      function isOwner() {
+        return signedIn() && request.auth.uid == resource.data.ownerUid;
+      }
+
+      // SRS 3.3.6: knowing a list ID is not enough — you must be on the list.
+      allow read: if isMember();
+
+      // SRS 3.3.7: a new list is private; the creator is the only member.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'memberUids', 'members', 'createdAt', 'updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && validName(request.resource.data.name)
+        && request.resource.data.createdAt == request.time;
+
+      // SRS 3.4 / 4.1.2: only the creator may rename the list or change membership.
+      // The creator can never be removed and ownership can never be transferred here.
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberUids', 'members', 'updatedAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.memberUids.size() <= 50
+        && validName(request.resource.data.name);
+
+      allow delete: if isOwner();
+
+      // -------------------------------------------------------------
+      // lists/{listId}/items/{itemId}
+      // SRS 3.5.2–3.5.3: every member (creator included) may add,
+      // edit, check/uncheck and delete items. Non-members get nothing.
+      // -------------------------------------------------------------
+      match /items/{itemId} {
+        function listMember() {
+          return signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        }
+        function validItem(d) {
+          return validName(d.itemName) && d.checked is bool;
+        }
+
+        allow read: if listMember();
+
+        allow create: if listMember()
+          && request.resource.data.keys().hasOnly(['itemName', 'checked', 'createdByUid', 'createdAt', 'updatedAt'])
+          && request.resource.data.createdByUid == request.auth.uid
+          && validItem(request.resource.data);
+
+        allow update: if listMember()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['itemName', 'checked', 'updatedAt'])
+          && validItem(request.resource.data);
+
+        allow delete: if listMember();
+      }
+    }
+  }
+}
