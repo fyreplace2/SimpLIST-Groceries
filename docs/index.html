@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SP-5-Purple · SimpLIST Groceries</title>
+<meta name="description" content="SimpLIST Groceries – a shared, real-time grocery list app. CS 4850 Senior Project, Fall 2026, Kennesaw State University.">
+<style>
+  :root { --green:#2E7D32; --green-dark:#1B5E20; --tint:#EAF3E8; --purple:#5B2C83; --ink:#182B20; --muted:#58675E; --line:#DCE4DD; --bg:#F7F9F6; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg);
+         display:flex; align-items:center; justify-content:center; padding:2vh 3vw; }
+  main { width:min(1100px,100%); max-height:96vh; background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden;
+         display:grid; grid-template-columns: 1.05fr 1fr; box-shadow:0 10px 30px rgba(24,43,32,.07); }
+  .hero { background:linear-gradient(160deg,var(--tint),#fff 70%); padding:clamp(20px,3.2vh,40px) clamp(20px,3vw,40px); display:flex; flex-direction:column; gap:clamp(8px,1.4vh,16px); }
+  .tag { display:inline-block; align-self:flex-start; background:var(--purple); color:#fff; font-weight:700; letter-spacing:.06em; font-size:.78rem; padding:5px 10px; border-radius:999px; }
+  h1 { font-size:clamp(2rem,5.2vh,3.1rem); line-height:1.02; color:var(--green); letter-spacing:-.02em; }
+  h1 small { display:block; font-size:.36em; letter-spacing:.32em; color:var(--green-dark); margin-top:6px; }
+  .pitch { font-size:clamp(.95rem,2vh,1.1rem); color:var(--muted); max-width:34ch; }
+  .person { display:flex; align-items:center; gap:14px; margin-top:auto; }
+  .person img { width:clamp(64px,10vh,92px); height:clamp(64px,10vh,92px); object-fit:cover; object-position:50% 25%; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .person b { display:block; font-size:1.05rem; }
+  .person span { color:var(--muted); font-size:.88rem; }
+  .course { font-size:.88rem; color:var(--muted); border-top:1px solid var(--line); padding-top:clamp(8px,1.4vh,14px); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:.8rem; color:var(--muted); }
+  .stat b { color:var(--green); font-size:1rem; margin-right:4px; }
+  nav { padding:clamp(20px,3.2vh,40px) clamp(20px,3vw,36px); display:flex; flex-direction:column; gap:clamp(6px,1.1vh,12px); }
+  nav h2 { font-size:.8rem; letter-spacing:.14em; color:var(--purple); text-transform:uppercase; margin-bottom:2px; }
+  a.btn { display:flex; align-items:center; justify-content:space-between; gap:10px; text-decoration:none; color:var(--ink); border:1px solid var(--line);
+          border-radius:12px; padding:clamp(8px,1.35vh,13px) 14px; font-weight:600; font-size:clamp(.88rem,1.8vh,1rem); transition:border-color .15s, background .15s; }
+  a.btn:hover, a.btn:focus-visible { border-color:var(--green); background:var(--tint); outline:none; }
+  a.btn em { font-style:normal; font-weight:500; font-size:.75rem; color:var(--muted); }
+  a.primary { background:var(--green); color:#fff; border-color:var(--green); }
+  a.primary em { color:#E6F1E6; }
+  a.primary:hover, a.primary:focus-visible { background:var(--green-dark); color:#fff; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(6px,1.1vh,12px); }
+  @media (max-width:760px) { body{display:block;padding:12px} main{grid-template-columns:1fr; max-height:none} .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="tag">SP-5-PURPLE</span>
+    <h1>SimpLIST<small>GROCERIES</small></h1>
+    <p class="pitch">Less to remember. More to share. A shared grocery list that updates on everyone’s phone in real time. Built with React Native, Firebase Authentication and Cloud Firestore.</p>
+    <div class="stats">
+      <span class="stat"><b>1,221</b>lines of code</span>
+      <span class="stat"><b>24/24</b>tests passed</span>
+      <span class="stat"><b>iOS · Android</b></span>
+    </div>
+    <div class="person">
+      <img src="headshot.jpg" alt="Ben Burchett">
+      <div><b>Ben Burchett</b><span>Documentation &amp; Programming</span></div>
+    </div>
+    <p class="course">CS 4850 – Senior Project, Section 02 · Fall 2026 · Kennesaw State University · Professor Sharon Perry</p>
+  </section>
+  <nav aria-label="Project documents and links">
+    <h2>Watch</h2>
+    <a class="btn primary" href="#" aria-disabled="true" title="Video coming soon">▶ Final Presentation Video <em>coming soon</em></a>
+    <h2>Read</h2>
+    <a class="btn primary" href="SP-5-Purple-SimpLIST-FinalReport.pdf">Final Report <em>PDF</em></a>
+    <div class="row">
+      <a class="btn" href="SP-5-Purple-SimpLISTGroceries-Requirements.pdf">Requirements (SRS) <em>PDF</em></a>
+      <a class="btn" href="SP-5-Purple-SimpLISTGroceries-Design.pdf">Design (SDD) <em>PDF</em></a>
+      <a class="btn" href="SP-5-Purple-SimpLISTGroceries-Development.pdf">Development Doc <em>PDF</em></a>
+      <a class="btn" href="SimpLIST-STP-STR.pdf">Test Plan &amp; Report <em>PDF</em></a>
+      <a class="btn" href="SP-5-Purple-SimpLIST-Final-Presentation.pdf">Final Presentation <em>PDF</em></a>
+      <a class="btn" href="SP-5-Purple-SimpLISTGroceries-Prototype-Presentation.pdf">Prototype Presentation <em>PDF</em></a>
+    </div>
+    <h2>Code</h2>
+    <a class="btn" href="https://github.com/fyreplace2/SimpLIST-Groceries" target="_blank" rel="noopener">GitHub Repository <em>source code</em></a>
+  </nav>
+</main>
+</body>
+</html>
