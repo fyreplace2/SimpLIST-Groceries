@@ -41,7 +41,7 @@ export default function RootNavigation() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer documentTitle={{ formatter: (options, route) => `${options?.title ?? route?.name ?? 'SimpLIST'} · SimpLIST Groceries` }}>
       {user ? (
         <AppStack.Navigator screenOptions={headerOptions}>
           <AppStack.Screen name="Lists" component={ListsScreen} options={{ title: 'My Grocery Lists' }} />
@@ -50,8 +50,8 @@ export default function RootNavigation() {
         </AppStack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-          <AuthStack.Screen name="SignIn" component={SignInScreen} />
-          <AuthStack.Screen name="Register" component={RegisterScreen} />
+          <AuthStack.Screen name="SignIn" component={SignInScreen} options={{ title: 'Sign In' }} />
+          <AuthStack.Screen name="Register" component={RegisterScreen} options={{ title: 'Register' }} />
         </AuthStack.Navigator>
       )}
     </NavigationContainer>
