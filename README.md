@@ -1,6 +1,6 @@
 # SimpLIST Groceries (SP-5 Purple)
 
-**Project website:** https://fyreplace2.github.io/SimpLIST-Groceries/  ·  CS 4850 Senior Project, Section 02, Fall 2026, Kennesaw State University  ·  Ben Burchett
+**Web app (live):** https://fyreplace2.github.io/SimpLIST-Groceries/app/  ·  **Project website:** https://fyreplace2.github.io/SimpLIST-Groceries/  ·  CS 4850 Senior Project, Section 02, Fall 2026, Kennesaw State University  ·  Ben Burchett
 
 A shared grocery-list app for iOS and Android. Built with React Native (Expo, TypeScript),
 Firebase Authentication and Cloud Firestore.
@@ -65,6 +65,17 @@ same Wi-Fi. If they can't connect, run `npx expo start --tunnel`.
 4. As A, open the list → **Members** → invite B's email. B's Lists screen shows the list with 👥 right away.
 5. Have B add or check off an item. A sees the change within a second, with no refresh.
 6. As A, remove B. B is sent back to Lists and the list disappears.
+
+## Web version
+The same code runs in a browser. `src/firebase.web.ts` replaces `src/firebase.ts` on the web, where the browser keeps the session itself, and `src/utils/dialogs.ts` uses browser dialogs.
+
+Rebuild and publish the live web app (served by GitHub Pages from `docs/app`):
+```bash
+npx expo export --platform web --output-dir dist
+rm -rf docs/app && cp -r dist docs/app
+git add docs/app && git commit -m "Rebuild web app" && git push
+```
+To try it locally first: `npx expo start --web`.
 
 ## Scripts
 - `npm start` starts the Expo dev server

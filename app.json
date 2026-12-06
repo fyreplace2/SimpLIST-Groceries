@@ -19,7 +19,16 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "SimpLIST Groceries",
+      "shortName": "SimpLIST",
+      "themeColor": "#2E7D32",
+      "backgroundColor": "#F7F9F6"
+    },
+    "experiments": {
+      "baseUrl": "/SimpLIST-Groceries/app"
     }
   }
 }

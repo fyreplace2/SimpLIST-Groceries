@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Button, ErrorBanner, Input, Screen, styles } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { AppStackParams } from '../navigation';
@@ -8,6 +8,7 @@ import { subscribeToList } from '../services/listService';
 import { inviteMember, removeMember } from '../services/memberService';
 import { colors } from '../theme';
 import type { GroceryList } from '../types';
+import { confirmAction, notify } from '../utils/dialogs';
 import { friendlyError } from '../utils/errors';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Members'>;
@@ -27,7 +28,7 @@ export default function MembersScreen({ navigation, route }: Props) {
         listId,
         l => (l ? setList(l) : navigation.popToTop()),
         () => {
-          Alert.alert('List unavailable', 'This list was deleted or you no longer have access to it.');
+          notify('List unavailable', 'This list was deleted or you no longer have access to it.');
           navigation.popToTop();
         },
       ),
@@ -55,16 +56,11 @@ export default function MembersScreen({ navigation, route }: Props) {
     }
   };
 
-  const onRemove = (uid: string) => {
+  const onRemove = async (uid: string) => {
     const who = list.members[uid]?.displayName || list.members[uid]?.email || 'this person';
-    Alert.alert('Remove member', `Remove ${who}? They will immediately lose access to this list.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => removeMember(list, user.uid, uid).catch(e => setError(friendlyError(e))),
-      },
-    ]);
+    if (await confirmAction('Remove member', `Remove ${who}? They will immediately lose access to this list.`, 'Remove')) {
+      removeMember(list, user.uid, uid).catch(e => setError(friendlyError(e)));
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { isFirebaseConfigured } from './src/config/firebaseConfig';
 import { AuthProvider } from './src/context/AuthContext';
@@ -17,12 +17,21 @@ export default function App() {
       </View>
     );
   }
-  return (
+  const app = (
     <SafeAreaProvider>
       <AuthProvider>
         <RootNavigation />
         <StatusBar style="dark" />
       </AuthProvider>
     </SafeAreaProvider>
+  );
+  // On the web, keep the app in a centered phone-width column instead of stretching across a wide monitor.
+  if (Platform.OS !== 'web') return app;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#E9EFE7' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 560, backgroundColor: '#F7F9F6', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#DCE4DD' }}>
+        {app}
+      </View>
+    </View>
   );
 }

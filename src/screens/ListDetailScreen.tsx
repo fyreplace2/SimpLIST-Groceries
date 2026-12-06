@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Button, ErrorBanner, Input, Screen, SyncStatus, styles } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { AppStackParams } from '../navigation';
@@ -8,6 +8,7 @@ import { addItem, deleteItem, renameItem, setItemChecked, subscribeToItems } fro
 import { deleteList, renameList, subscribeToList } from '../services/listService';
 import { colors } from '../theme';
 import type { GroceryItem, GroceryList } from '../types';
+import { confirmAction, notify } from '../utils/dialogs';
 import { friendlyError } from '../utils/errors';
 import { validateName } from '../utils/validation';
 
@@ -29,7 +30,7 @@ export default function ListDetailScreen({ navigation, route }: Props) {
   const lostAccess = (e: unknown) => {
     const code = (e as { code?: string })?.code;
     if (code === 'permission-denied' || code === 'not-found') {
-      Alert.alert('List unavailable', 'This list was deleted or you no longer have access to it.');
+      notify('List unavailable', 'This list was deleted or you no longer have access to it.');
       navigation.popToTop();
     } else {
       setError(friendlyError(e));
@@ -99,11 +100,8 @@ export default function ListDetailScreen({ navigation, route }: Props) {
     setEditing(null);
   };
 
-  const onDeleteItem = (item: GroceryItem) => {
-    Alert.alert('Delete item', `Remove "${item.itemName}" from this list?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => run(deleteItem(listId, item.id)) },
-    ]);
+  const onDeleteItem = async (item: GroceryItem) => {
+    if (await confirmAction('Delete item', `Remove "${item.itemName}" from this list?`, 'Delete')) run(deleteItem(listId, item.id));
   };
 
   const onSaveRename = () => {
@@ -115,22 +113,15 @@ export default function ListDetailScreen({ navigation, route }: Props) {
     setRenaming(null);
   };
 
-  const onDeleteList = () => {
-    Alert.alert('Delete list', 'This permanently deletes the list and all of its items for everyone. This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            navigation.popToTop();
-            await deleteList(listId);
-          } catch (e) {
-            Alert.alert('Could not delete list', friendlyError(e));
-          }
-        },
-      },
-    ]);
+  const onDeleteList = async () => {
+    const ok = await confirmAction('Delete list', 'This permanently deletes the list and all of its items for everyone. This cannot be undone.', 'Delete');
+    if (!ok) return;
+    try {
+      navigation.popToTop();
+      await deleteList(listId);
+    } catch (e) {
+      notify('Could not delete list', friendlyError(e));
+    }
   };
 
   if (!list || !items) {
