@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SimpLIST Groceries</title>
+<script>
+  // GitHub Pages serves this page for any unknown URL. Links inside the web app
+  // (e.g. /SimpLIST-Groceries/app/register) only exist in the browser, so send
+  // those back to the app; anything else goes to the project home page.
+  var base = '/SimpLIST-Groceries/';
+  var path = window.location.pathname;
+  window.location.replace(path.indexOf(base + 'app/') === 0 ? base + 'app/' : base);
+</script>
+</head>
+<body>
+<p>Redirecting to <a href="/SimpLIST-Groceries/">SimpLIST Groceries</a>…</p>
+</body>
+</html>

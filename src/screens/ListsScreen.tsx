@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import type { AppStackParams } from '../navigation';
 import { signOut } from '../services/authService';
 import { createList, subscribeToMyLists } from '../services/listService';
-import { colors } from '../theme';
+import { colors, headerLink } from '../theme';
 import type { GroceryList } from '../types';
 import { friendlyError } from '../utils/errors';
 import { validateName } from '../utils/validation';
@@ -24,7 +24,7 @@ export default function ListsScreen({ navigation }: Props) {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Text accessibilityRole="button" style={{ color: colors.primary, fontWeight: '700' }} onPress={() => signOut()}>
+        <Text accessibilityRole="button" style={headerLink} onPress={() => signOut()}>
           Sign Out
         </Text>
       ),

@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import type { AppStackParams } from '../navigation';
 import { addItem, deleteItem, renameItem, setItemChecked, subscribeToItems } from '../services/itemService';
 import { deleteList, renameList, subscribeToList } from '../services/listService';
-import { colors } from '../theme';
+import { colors, headerLink } from '../theme';
 import type { GroceryItem, GroceryList } from '../types';
 import { confirmAction, notify } from '../utils/dialogs';
 import { friendlyError } from '../utils/errors';
@@ -69,7 +69,7 @@ export default function ListDetailScreen({ navigation, route }: Props) {
       headerRight: () => (
         <Text
           accessibilityRole="button"
-          style={{ color: colors.primary, fontWeight: '700' }}
+          style={headerLink}
           onPress={() => navigation.navigate('Members', { listId })}
         >
           Members

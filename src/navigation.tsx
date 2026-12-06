@@ -1,9 +1,14 @@
 // Navigation: two separate stacks. Signed-out users can only reach Sign In / Register;
 // the list screens are only mounted when Firebase reports a signed-in user (SRS 3.2.3).
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  getPathFromState as defaultGetPathFromState,
+  getStateFromPath as defaultGetStateFromPath,
+  NavigationContainer,
+  type LinkingOptions,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { useAuth } from './context/AuthContext';
 import ListDetailScreen from './screens/ListDetailScreen';
 import ListsScreen from './screens/ListsScreen';
@@ -18,6 +23,28 @@ export type AppStackParams = {
   ListDetail: { listId: string; name: string };
   Members: { listId: string };
 };
+
+// Web only: give each screen its own URL so the browser's Back/Forward buttons move
+// between screens. The site is served from a sub-folder on GitHub Pages, so that
+// prefix is removed before matching and added back when building URLs.
+const WEB_BASE = '/SimpLIST-Groceries/app';
+const linking: LinkingOptions<any> | undefined =
+  Platform.OS === 'web'
+    ? {
+        prefixes: [],
+        config: {
+          screens: {
+            SignIn: 'signin',
+            Register: 'register',
+            Lists: '',
+            ListDetail: 'list/:listId',
+            Members: 'list/:listId/members',
+          },
+        },
+        getStateFromPath: (path, options) => defaultGetStateFromPath(path.replace(new RegExp(`^/?${WEB_BASE.slice(1)}`), '') || '/', options),
+        getPathFromState: (state, options) => WEB_BASE + defaultGetPathFromState(state, options),
+      }
+    : undefined;
 
 const AuthStack = createNativeStackNavigator<AuthStackParams>();
 const AppStack = createNativeStackNavigator<AppStackParams>();
@@ -41,7 +68,7 @@ export default function RootNavigation() {
   }
 
   return (
-    <NavigationContainer documentTitle={{ formatter: (options, route) => `${options?.title ?? route?.name ?? 'SimpLIST'} · SimpLIST Groceries` }}>
+    <NavigationContainer linking={linking} documentTitle={{ formatter: (options, route) => `${options?.title ?? route?.name ?? 'SimpLIST'} · SimpLIST Groceries` }}>
       {user ? (
         <AppStack.Navigator screenOptions={headerOptions}>
           <AppStack.Screen name="Lists" component={ListsScreen} options={{ title: 'My Grocery Lists' }} />
